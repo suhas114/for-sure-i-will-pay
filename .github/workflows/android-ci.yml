@@ -13,12 +13,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      # GitHub's Ubuntu runners include the Android SDK. Install the exact
-      # platform/build-tools needed by this project without a separate setup action.
-      - name: Install Android SDK components
-        run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      # Install Android command-line tools and the SDK packages required by compileSdk 35.
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
