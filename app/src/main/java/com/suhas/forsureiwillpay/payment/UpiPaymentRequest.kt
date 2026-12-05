@@ -16,9 +16,12 @@ data class UpiPaymentRequest(
         }
         if (payeeName.isBlank()) return "Enter the payee name"
         if (payeeName.trim().length > 80) return "Payee name must be 80 characters or fewer"
-        val parsed = amount.trim().toBigDecimalOrNull() ?: return "Enter a valid amount"
+        val normalizedAmount = amount.trim()
+        if (!Regex("\\d+(?:\\.\\d{1,2})?").matches(normalizedAmount)) {
+            return "Enter a valid amount with up to two decimal places"
+        }
+        val parsed = normalizedAmount.toBigDecimalOrNull() ?: return "Enter a valid amount"
         if (parsed <= BigDecimal.ZERO) return "Amount must be greater than zero"
-        if (parsed.scale().coerceAtLeast(0) > 2) return "Amount can have at most two decimal places"
         if (note.length > 80) return "Note must be 80 characters or fewer"
         return null
     }
