@@ -27,6 +27,8 @@ class MainActivity : ComponentActivity() {
                             true
                         } catch (_: ActivityNotFoundException) {
                             false
+                        } catch (_: SecurityException) {
+                            false
                         }
                     }
                 }
@@ -42,6 +44,10 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("No payment request started") }
+    val onDetailsChanged = {
+        status = "Payment details changed. No payment handoff is active."
+        error = null
+    }
     var error by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -57,10 +63,10 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
                 Text("A UPI app handoff is not proof of payment. Transfers cannot be verified yet.", style = MaterialTheme.typography.bodySmall)
             }
         }
-        OutlinedTextField(vpa, { vpa = it; error = null }, Modifier.fillMaxWidth(), label = { Text("Payee UPI ID") }, placeholder = { Text("name@bank") }, singleLine = true)
-        OutlinedTextField(name, { name = it; error = null }, Modifier.fillMaxWidth(), label = { Text("Payee name") }, singleLine = true)
-        OutlinedTextField(amount, { amount = it; error = null }, Modifier.fillMaxWidth(), label = { Text("Amount (INR)") }, placeholder = { Text("100.00") }, singleLine = true)
-        OutlinedTextField(note, { note = it; error = null }, Modifier.fillMaxWidth(), label = { Text("Payment note (optional)") }, singleLine = true)
+        OutlinedTextField(vpa, { vpa = it; onDetailsChanged() }, Modifier.fillMaxWidth(), label = { Text("Payee UPI ID") }, placeholder = { Text("name@bank") }, singleLine = true)
+        OutlinedTextField(name, { name = it; onDetailsChanged() }, Modifier.fillMaxWidth(), label = { Text("Payee name") }, singleLine = true)
+        OutlinedTextField(amount, { amount = it; onDetailsChanged() }, Modifier.fillMaxWidth(), label = { Text("Amount (INR)") }, placeholder = { Text("100.00") }, singleLine = true)
+        OutlinedTextField(note, { note = it; onDetailsChanged() }, Modifier.fillMaxWidth(), label = { Text("Payment note (optional)") }, singleLine = true)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(
             onClick = {
