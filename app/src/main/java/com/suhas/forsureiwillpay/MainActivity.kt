@@ -44,11 +44,11 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("No payment request started") }
+    var error by remember { mutableStateOf<String?>(null) }
     val onDetailsChanged = {
         status = "Payment details changed. No payment handoff is active."
         error = null
     }
-    var error by remember { mutableStateOf<String?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
