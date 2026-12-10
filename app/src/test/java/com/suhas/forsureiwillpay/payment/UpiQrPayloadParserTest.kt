@@ -55,4 +55,30 @@ class UpiQrPayloadParserTest {
         assertNotNull(result.error)
         assertNull(result.request)
     }
+
+    @Test fun rejectsOversizedPayloadBeforeParsing() {
+        val payload = "upi://pay?pa=" + "a".repeat(4_100)
+        val result = UpiQrPayloadParser.parse(payload)
+
+        assertEquals("UPI QR code is too large", result.error)
+        assertNull(result.request)
+    }
+
+    @Test fun rejectsExcessiveParameterCount() {
+        val extraParameters = (1..14).joinToString("&") { "x$it=value" }
+        val payload = "upi://pay?pa=merchant%40bank&pn=Store&am=10&cu=INR&$extraParameters"
+        val result = UpiQrPayloadParser.parse(payload)
+
+        assertEquals("UPI QR code contains too many parameters", result.error)
+        assertNull(result.request)
+    }
+
+    @Test fun rejectsEmptyQueryParameter() {
+        val result = UpiQrPayloadParser.parse(
+            "upi://pay?pa=merchant%40bank&&pn=Store&am=10&cu=INR"
+        )
+
+        assertEquals("UPI QR code contains an invalid parameter", result.error)
+        assertNull(result.request)
+    }
 }

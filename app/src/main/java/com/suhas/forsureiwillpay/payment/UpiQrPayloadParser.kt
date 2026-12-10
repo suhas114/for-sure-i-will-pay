@@ -12,6 +12,10 @@ object UpiQrPayloadParser {
     )
 
     fun parse(payload: String): Result {
+        if (payload.length > MAX_PAYLOAD_LENGTH) {
+            return Result(error = "UPI QR code is too large")
+        }
+
         val uri = try {
             URI(payload.trim())
         } catch (_: Exception) {
@@ -28,8 +32,12 @@ object UpiQrPayloadParser {
 
         val parameters = linkedMapOf<String, String>()
         val query = uri.rawQuery ?: return Result(error = "UPI QR code has no payment details")
-        for (part in query.split("&")) {
-            if (part.isEmpty()) continue
+        val parts = query.split("&")
+        if (parts.size > MAX_PARAMETER_COUNT) {
+            return Result(error = "UPI QR code contains too many parameters")
+        }
+        for (part in parts) {
+            if (part.isEmpty()) return Result(error = "UPI QR code contains an invalid parameter")
             val separator = part.indexOf('=')
             if (separator <= 0) return Result(error = "UPI QR code contains an invalid parameter")
             val key = decode(part.substring(0, separator)) ?: return Result(error = "UPI QR code contains invalid encoding")
@@ -56,4 +64,7 @@ object UpiQrPayloadParser {
     } catch (_: IllegalArgumentException) {
         null
     }
+
+    private const val MAX_PAYLOAD_LENGTH = 4_096
+    private const val MAX_PARAMETER_COUNT = 16
 }
