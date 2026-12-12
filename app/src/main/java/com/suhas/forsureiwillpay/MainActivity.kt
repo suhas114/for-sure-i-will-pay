@@ -91,8 +91,7 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
                 color = Champagne
             )
             Text(
-                "Payments, with a
-little more peace of mind.",
+                "Payments, with a little more peace of mind.",
                 style = MaterialTheme.typography.headlineMedium,
                 color = WarmIvory
             )
