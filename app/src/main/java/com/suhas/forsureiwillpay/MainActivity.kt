@@ -5,21 +5,47 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.suhas.forsureiwillpay.payment.UpiPaymentRequest
+
+private val MidnightNavy = Color(0xFF101C2C)
+private val DeepTeal = Color(0xFF164E59)
+private val Champagne = Color(0xFFC6A77D)
+private val WarmIvory = Color(0xFFE9E1D2)
+private val MutedSlate = Color(0xFF9AA9B8)
+private val FieldSurface = Color(0xFF172638)
+
+private val AppColors = darkColorScheme(
+    primary = Champagne,
+    onPrimary = MidnightNavy,
+    secondary = DeepTeal,
+    onSecondary = WarmIvory,
+    background = MidnightNavy,
+    onBackground = WarmIvory,
+    surface = Color(0xFF142335),
+    onSurface = WarmIvory,
+    surfaceVariant = Color(0xFF203449),
+    onSurfaceVariant = MutedSlate,
+    error = Color(0xFFE59A91),
+    onError = MidnightNavy
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            MaterialTheme(colorScheme = AppColors) {
+                Surface(Modifier.fillMaxSize(), color = MidnightNavy) {
                     PaymentDashboard { request ->
                         try {
                             val paymentIntent = Intent(Intent.ACTION_VIEW, request.toUri())
@@ -51,29 +77,92 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        Modifier
+            .fillMaxSize()
+            .background(MidnightNavy)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 22.dp, vertical = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Text("For Sure I Will Pay", style = MaterialTheme.typography.headlineMedium)
-        Text("Prepare a payment request and review it in your UPI app.")
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-            Column(Modifier.padding(16.dp)) {
-                Text("Payment status", style = MaterialTheme.typography.titleMedium)
-                Text(status)
-                Text("A UPI app handoff is not proof of payment. Transfers cannot be verified yet.", style = MaterialTheme.typography.bodySmall)
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(
+                "FOR SURE I WILL PAY",
+                style = MaterialTheme.typography.labelLarge,
+                color = Champagne
+            )
+            Text(
+                "Payments, with a
+little more peace of mind.",
+                style = MaterialTheme.typography.headlineMedium,
+                color = WarmIvory
+            )
+            Text(
+                "A simple and secure way to prepare your UPI payment.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MutedSlate
+            )
+        }
+
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    brush = Brush.linearGradient(listOf(DeepTeal, Color(0xFF20394A), Color(0xFF263449))),
+                    shape = RoundedCornerShape(24.dp)
+                )
+                .padding(20.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("PAYMENT STATUS", style = MaterialTheme.typography.labelMedium, color = Champagne)
+                Text(status, style = MaterialTheme.typography.titleMedium, color = WarmIvory)
+                HorizontalDivider(color = WarmIvory.copy(alpha = 0.18f))
+                Text(
+                    "Opening a UPI app does not confirm that money was transferred.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WarmIvory.copy(alpha = 0.82f)
+                )
             }
         }
-        OutlinedTextField(vpa, { vpa = it; onDetailsChanged() }, Modifier.fillMaxWidth(), label = { Text("Payee UPI ID") }, placeholder = { Text("name@bank") }, singleLine = true)
-        OutlinedTextField(name, { name = it; onDetailsChanged() }, Modifier.fillMaxWidth(), label = { Text("Payee name") }, singleLine = true)
-        OutlinedTextField(amount, { amount = it; onDetailsChanged() }, Modifier.fillMaxWidth(), label = { Text("Amount (INR)") }, placeholder = { Text("100.00") }, singleLine = true)
-        OutlinedTextField(note, { note = it; onDetailsChanged() }, Modifier.fillMaxWidth(), label = { Text("Payment note (optional)") }, singleLine = true)
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Payment details", style = MaterialTheme.typography.titleLarge, color = WarmIvory)
+            PaymentField(
+                value = vpa,
+                onValueChange = { vpa = it; onDetailsChanged() },
+                label = "Payee UPI ID",
+                placeholder = "name@bank"
+            )
+            PaymentField(
+                value = name,
+                onValueChange = { name = it; onDetailsChanged() },
+                label = "Payee name",
+                placeholder = "Who are you paying?"
+            )
+            PaymentField(
+                value = amount,
+                onValueChange = { amount = it; onDetailsChanged() },
+                label = "Amount (INR)",
+                placeholder = "100.00"
+            )
+            PaymentField(
+                value = note,
+                onValueChange = { note = it; onDetailsChanged() },
+                label = "Payment note",
+                placeholder = "What's it for? (optional)"
+            )
+        }
+
+        error?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        }
+
         Button(
             onClick = {
                 val request = UpiPaymentRequest(vpa, name, amount, note)
                 val validation = request.validationError()
-                if (validation != null) error = validation
-                else if (onPay(request)) {
+                if (validation != null) {
+                    error = validation
+                } else if (onPay(request)) {
                     status = "UPI app opened. Payment is unverified / pending."
                     error = null
                 } else {
@@ -81,11 +170,54 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
                     error = "Install or enable a trusted UPI app and try again."
                 }
             },
-            modifier = Modifier.fillMaxWidth()
-        ) { Text("Continue to UPI app") }
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Champagne,
+                contentColor = MidnightNavy
+            )
+        ) {
+            Text("Continue to UPI app", style = MaterialTheme.typography.titleMedium)
+        }
+
         Text(
-            "Safety: Never enter your UPI PIN, OTP, or banking password here. Review the payee and amount inside your UPI app before authorizing.",
-            style = MaterialTheme.typography.bodySmall
+            "SAFETY FIRST",
+            style = MaterialTheme.typography.labelMedium,
+            color = Champagne
+        )
+        Text(
+            "Never enter your UPI PIN, OTP, or banking password here. Review the payee and amount inside your UPI app before authorizing.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MutedSlate
         )
     }
+}
+
+@Composable
+private fun PaymentField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(label) },
+        placeholder = { Text(placeholder, color = MutedSlate.copy(alpha = 0.75f)) },
+        singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = WarmIvory,
+            unfocusedTextColor = WarmIvory,
+            focusedContainerColor = FieldSurface,
+            unfocusedContainerColor = FieldSurface,
+            focusedBorderColor = Champagne,
+            unfocusedBorderColor = Color(0xFF3A4C5D),
+            focusedLabelColor = Champagne,
+            unfocusedLabelColor = MutedSlate,
+            cursorColor = Champagne
+        )
+    )
 }
