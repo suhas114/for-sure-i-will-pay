@@ -56,6 +56,15 @@ class UpiQrPayloadParserTest {
         assertNull(result.request)
     }
 
+    @Test fun rejectsInvalidUtf8InsteadOfReplacingBytes() {
+        val result = UpiQrPayloadParser.parse(
+            "upi://pay?pa=merchant%40bank&pn=Store%C3&am=10&cu=INR"
+        )
+
+        assertEquals("UPI QR code contains invalid encoding", result.error)
+        assertNull(result.request)
+    }
+
     @Test fun rejectsOversizedPayloadBeforeParsing() {
         val payload = "upi://pay?pa=" + "a".repeat(4_100)
         val result = UpiQrPayloadParser.parse(payload)

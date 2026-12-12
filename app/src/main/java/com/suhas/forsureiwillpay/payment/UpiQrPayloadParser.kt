@@ -1,7 +1,9 @@
 package com.suhas.forsureiwillpay.payment
 
 import java.net.URI
-import java.net.URLDecoder
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 
 /** Parses an untrusted UPI QR payload into a request for user review. */
@@ -59,10 +61,41 @@ object UpiQrPayloadParser {
         return if (validationError == null) Result(request = request) else Result(error = validationError)
     }
 
-    private fun decode(value: String): String? = try {
-        URLDecoder.decode(value, StandardCharsets.UTF_8.name())
-    } catch (_: IllegalArgumentException) {
-        null
+    /** Decodes query components without silently replacing malformed UTF-8 byte sequences. */
+    private fun decode(value: String): String? {
+        return try {
+            val bytes = java.io.ByteArrayOutputStream()
+            var index = 0
+            while (index < value.length) {
+                when (value[index]) {
+                    '%' -> {
+                        if (index + 2 >= value.length) return null
+                        val high = value[index + 1].digitToIntOrNull(16) ?: return null
+                        val low = value[index + 2].digitToIntOrNull(16) ?: return null
+                        bytes.write((high shl 4) or low)
+                        index += 3
+                    }
+                    '+' -> {
+                        bytes.write(' '.code)
+                        index++
+                    }
+                    else -> {
+                        val codePoint = value.codePointAt(index)
+                        bytes.write(String(Character.toChars(codePoint)).toByteArray(StandardCharsets.UTF_8))
+                        index += Character.charCount(codePoint)
+                    }
+                }
+            }
+            StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(bytes.toByteArray()))
+                .toString()
+        } catch (_: CharacterCodingException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
     }
 
     private const val MAX_PAYLOAD_LENGTH = 4_096
