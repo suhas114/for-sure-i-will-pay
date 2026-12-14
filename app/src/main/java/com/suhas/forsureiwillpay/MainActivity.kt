@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.suhas.forsureiwillpay.payment.UpiPaymentRequest
+import com.suhas.forsureiwillpay.payment.UpiQrPayloadParser
 
 private val MidnightNavy = Color(0xFF101C2C)
 private val DeepTeal = Color(0xFF164E59)
@@ -69,6 +70,8 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
     var name by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
+    var qrPayload by remember { mutableStateOf("") }
+    var qrError by remember { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf("No payment request started") }
     var error by remember { mutableStateOf<String?>(null) }
     val onDetailsChanged = {
@@ -120,6 +123,65 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
                     style = MaterialTheme.typography.bodySmall,
                     color = WarmIvory.copy(alpha = 0.82f)
                 )
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Import from UPI QR", style = MaterialTheme.typography.titleLarge, color = WarmIvory)
+            Text(
+                "Paste the payment link copied from a UPI QR scanner. Check every detail before continuing.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MutedSlate
+            )
+            OutlinedTextField(
+                value = qrPayload,
+                onValueChange = {
+                    qrPayload = it
+                    qrError = null
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("UPI QR payment link") },
+                placeholder = { Text("upi://pay?pa=...") },
+                minLines = 2,
+                maxLines = 4,
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = WarmIvory,
+                    unfocusedTextColor = WarmIvory,
+                    focusedContainerColor = FieldSurface,
+                    unfocusedContainerColor = FieldSurface,
+                    focusedBorderColor = Champagne,
+                    unfocusedBorderColor = Color(0xFF3A4C5D),
+                    focusedLabelColor = Champagne,
+                    unfocusedLabelColor = MutedSlate,
+                    cursorColor = Champagne
+                )
+            )
+            qrError?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            OutlinedButton(
+                onClick = {
+                    val result = UpiQrPayloadParser.parse(qrPayload)
+                    val request = result.request
+                    if (request == null) {
+                        qrError = result.error ?: "Could not read this UPI payment link"
+                    } else {
+                        vpa = request.payeeVpa
+                        name = request.payeeName
+                        amount = request.amount
+                        note = request.note
+                        qrError = null
+                        error = null
+                        status = "QR details loaded. Review the payee and amount before continuing."
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Champagne),
+                enabled = qrPayload.isNotBlank()
+            ) {
+                Text("Validate QR and fill details")
             }
         }
 
