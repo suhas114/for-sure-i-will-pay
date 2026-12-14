@@ -15,6 +15,7 @@ data class UpiPaymentRequest(
             return "Enter a valid UPI ID, such as name@bank"
         }
         if (payeeName.isBlank()) return "Enter the payee name"
+        if (payeeName.trim().any(Char::isISOControl)) return "Payee name cannot contain control characters"
         if (payeeName.trim().length > 80) return "Payee name must be 80 characters or fewer"
         val normalizedAmount = amount.trim()
         if (!Regex("\\d+(?:\\.\\d{1,2})?").matches(normalizedAmount)) {
@@ -22,7 +23,8 @@ data class UpiPaymentRequest(
         }
         val parsed = normalizedAmount.toBigDecimalOrNull() ?: return "Enter a valid amount"
         if (parsed <= BigDecimal.ZERO) return "Amount must be greater than zero"
-        if (note.length > 80) return "Note must be 80 characters or fewer"
+        if (note.trim().any(Char::isISOControl)) return "Note cannot contain control characters"
+        if (note.trim().length > 80) return "Note must be 80 characters or fewer"
         return null
     }
 
