@@ -29,4 +29,18 @@ class UpiPaymentRequestTest {
     @Test fun signedAmountIsRejected() {
         assertEquals("Enter a valid amount with up to two decimal places", UpiPaymentRequest("merchant@bank", "Store", "+10", "").validationError())
     }
+
+    @Test fun controlCharactersInPayeeNameAreRejected() {
+        assertEquals(
+            "Payee name cannot contain control characters",
+            UpiPaymentRequest("merchant@bank", "Local\\nStore", "10", "").validationError()
+        )
+    }
+
+    @Test fun controlCharactersInPaymentNoteAreRejected() {
+        assertEquals(
+            "Note cannot contain control characters",
+            UpiPaymentRequest("merchant@bank", "Store", "10", "Order\\t42").validationError()
+        )
+    }
 }
