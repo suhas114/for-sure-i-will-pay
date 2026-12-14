@@ -33,14 +33,14 @@ class UpiPaymentRequestTest {
     @Test fun controlCharactersInPayeeNameAreRejected() {
         assertEquals(
             "Payee name cannot contain control characters",
-            UpiPaymentRequest("merchant@bank", "Local\\nStore", "10", "").validationError()
+            UpiPaymentRequest("merchant@bank", "Local\nStore", "10", "").validationError()
         )
     }
 
     @Test fun controlCharactersInPaymentNoteAreRejected() {
         assertEquals(
             "Note cannot contain control characters",
-            UpiPaymentRequest("merchant@bank", "Store", "10", "Order\\t42").validationError()
+            UpiPaymentRequest("merchant@bank", "Store", "10", "Order\t42").validationError()
         )
     }
 }
