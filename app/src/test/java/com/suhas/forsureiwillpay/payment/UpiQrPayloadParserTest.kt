@@ -24,6 +24,36 @@ class UpiQrPayloadParserTest {
         assertTrue(UpiQrPayloadParser.parse("https://example.com/pay").error!!.contains("UPI"))
     }
 
+    @Test fun rejectsWrongUpiAuthority() {
+        val result = UpiQrPayloadParser.parse(
+            "upi://collect?pa=merchant%40bank&pn=Store&am=10&cu=INR"
+        )
+
+        assertEquals("QR code must contain a UPI payment link", result.error)
+        assertNull(result.request)
+    }
+
+    @Test fun rejectsUserInfoInAuthority() {
+        val result = UpiQrPayloadParser.parse(
+            "upi://attacker@pay?pa=merchant%40bank&pn=Store&am=10&cu=INR"
+        )
+
+        assertEquals("QR code must contain a UPI payment link", result.error)
+        assertNull(result.request)
+    }
+
+    @Test fun rejectsUnexpectedPortAndFragment() {
+        val withPort = UpiQrPayloadParser.parse(
+            "upi://pay:443?pa=merchant%40bank&pn=Store&am=10&cu=INR"
+        )
+        val withFragment = UpiQrPayloadParser.parse(
+            "upi://pay?pa=merchant%40bank&pn=Store&am=10&cu=INR#redirect"
+        )
+
+        assertEquals("QR code must contain a UPI payment link", withPort.error)
+        assertEquals("QR code must contain a UPI payment link", withFragment.error)
+    }
+
     @Test fun rejectsMissingAmount() {
         val result = UpiQrPayloadParser.parse("upi://pay?pa=merchant%40bank&pn=Store&cu=INR")
         assertTrue(result.error!!.contains("amount"))
@@ -53,6 +83,15 @@ class UpiQrPayloadParserTest {
             "upi://pay?pa=merchant%40bank&pn=%ZZ&am=10&cu=INR"
         )
         assertNotNull(result.error)
+        assertNull(result.request)
+    }
+
+    @Test fun rejectsIncompletePercentEscape() {
+        val result = UpiQrPayloadParser.parse(
+            "upi://pay?pa=merchant%40bank&pn=Store%2&am=10&cu=INR"
+        )
+
+        assertEquals("UPI QR code contains invalid encoding", result.error)
         assertNull(result.request)
     }
 
