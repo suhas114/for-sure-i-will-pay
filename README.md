@@ -4,11 +4,12 @@ A native Android UPI companion app built with Kotlin and Jetpack Compose.
 
 ## Project status
 
-The first milestone establishes the Android app foundation, a payment dashboard, and a safe handoff to an installed UPI app.
+The current milestone provides the Android app foundation, a payment dashboard, safe handoff to an installed UPI app, and paste-based UPI QR payload import. Camera scanning and local transaction history are still planned.
 
 ## Safety-first payment flow
 
 - The app prepares a UPI request and hands it to a UPI app using Android intents.
+- A pasted QR payment link is treated as untrusted input, validated, and copied into editable fields for user review.
 - The user reviews details and authorizes payment inside their chosen UPI app.
 - Launching an intent or receiving a client-side response does **not** prove that money was transferred.
 - Early versions show an unverified/pending state only. Confirmation requires an authorized provider and server-side verification.
@@ -38,7 +39,7 @@ The repository does not yet contain a backend, Razorpay SDK integration, API key
 - Keep test and live credentials separate; use test mode before any live rollout.
 - Never collect UPI PINs, OTPs, or banking passwords.
 
-### Next implementation dependency
+### Next integration dependency
 
 Build and deploy a small authenticated backend with order-creation, checkout-verification, and webhook endpoints before adding the Android Razorpay SDK. Provider setup and access to Razorpay test keys are also required. The current UPI Intent flow remains separate and unverified.
 
@@ -47,7 +48,7 @@ Official references: [Razorpay Android Standard integration](https://d6xcmfyh68w
 ## Planned milestones
 
 1. Android/Kotlin/Compose foundation, dashboard, safe UPI handoff, and tests.
-2. QR scanning and generation with validation.
+2. QR scanning and generation with validation. Paste-based QR payload import is implemented; camera scanning remains open.
 3. Local transaction activity and clear pending/unknown states.
 4. Security review, accessibility, automated tests, and UI polish.
 5. Release preparation and documentation.
@@ -67,7 +68,7 @@ gradle assembleDebug
 gradle testDebugUnitTest
 ```
 
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. The same build and unit-test tasks run in GitHub Actions on pushes and pull requests targeting `main`.
+The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions runs the same build and unit-test tasks on pushes and pull requests targeting `main`, then uploads the debug APK as a seven-day artifact when the build and tests pass.
 
 ## Tech stack
 
