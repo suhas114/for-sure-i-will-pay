@@ -86,12 +86,12 @@ class UpiQrPayloadParserTest {
         assertNull(result.request)
     }
 
-    @Test fun rejectsIncompletePercentEscape() {
+    @Test fun rejectsIncompletePercentEscapeAsMalformedUri() {
         val result = UpiQrPayloadParser.parse(
             "upi://pay?pa=merchant%40bank&pn=Store%2&am=10&cu=INR"
         )
 
-        assertEquals("UPI QR code contains invalid encoding", result.error)
+        assertEquals("QR code is not a valid UPI payment link", result.error)
         assertNull(result.request)
     }
 
