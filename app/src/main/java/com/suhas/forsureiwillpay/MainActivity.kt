@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -66,13 +67,13 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
-    var vpa by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    var qrPayload by remember { mutableStateOf("") }
+    var vpa by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
+    var qrPayload by rememberSaveable { mutableStateOf("") }
     var qrError by remember { mutableStateOf<String?>(null) }
-    var status by remember { mutableStateOf("No payment request started") }
+    var status by rememberSaveable { mutableStateOf("No payment request started") }
     var error by remember { mutableStateOf<String?>(null) }
     val onDetailsChanged = {
         status = "Payment details changed. No payment handoff is active."
