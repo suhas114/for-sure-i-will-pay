@@ -18,6 +18,9 @@ data class UpiPaymentRequest(
         if (payeeName.trim().any(Char::isISOControl)) return "Payee name cannot contain control characters"
         if (payeeName.trim().length > 80) return "Payee name must be 80 characters or fewer"
         val normalizedAmount = amount.trim()
+        if (normalizedAmount.length > MAX_AMOUNT_LENGTH) {
+            return "Amount must be 18 characters or fewer"
+        }
         if (!Regex("\\d+(?:\\.\\d{1,2})?").matches(normalizedAmount)) {
             return "Enter a valid amount with up to two decimal places"
         }
@@ -37,5 +40,9 @@ data class UpiPaymentRequest(
             .appendQueryParameter("cu", "INR")
             .apply { if (note.isNotBlank()) appendQueryParameter("tn", note.trim()) }
             .build()
+    }
+
+    private companion object {
+        const val MAX_AMOUNT_LENGTH = 18
     }
 }
