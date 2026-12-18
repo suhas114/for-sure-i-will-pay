@@ -30,6 +30,17 @@ class UpiPaymentRequestTest {
         assertEquals("Enter a valid amount with up to two decimal places", UpiPaymentRequest("merchant@bank", "Store", "+10", "").validationError())
     }
 
+    @Test fun excessivelyLongAmountIsRejectedBeforeDecimalParsing() {
+        assertEquals(
+            "Amount must be 18 characters or fewer",
+            UpiPaymentRequest("merchant@bank", "Store", "1234567890123456789", "").validationError()
+        )
+    }
+
+    @Test fun maximumLengthAmountIsAccepted() {
+        assertNull(UpiPaymentRequest("merchant@bank", "Store", "1234567890123456.78", "").validationError())
+    }
+
     @Test fun controlCharactersInPayeeNameAreRejected() {
         assertEquals(
             "Payee name cannot contain control characters",
