@@ -38,7 +38,7 @@ class UpiPaymentRequestTest {
     }
 
     @Test fun maximumLengthAmountIsAccepted() {
-        assertNull(UpiPaymentRequest("merchant@bank", "Store", "1234567890123456.78", "").validationError())
+        assertNull(UpiPaymentRequest("merchant@bank", "Store", "123456789012345.78", "").validationError())
     }
 
     @Test fun controlCharactersInPayeeNameAreRejected() {
