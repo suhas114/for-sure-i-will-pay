@@ -16,6 +16,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.suhas.forsureiwillpay.payment.UpiPaymentRequest
 import com.suhas.forsureiwillpay.payment.UpiQrPayloadParser
@@ -117,7 +122,12 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("PAYMENT STATUS", style = MaterialTheme.typography.labelMedium, color = Champagne)
-                Text(status, style = MaterialTheme.typography.titleMedium, color = WarmIvory)
+                Text(
+                    status,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = WarmIvory
+                )
                 HorizontalDivider(color = WarmIvory.copy(alpha = 0.18f))
                 Text(
                     "Opening a UPI app does not confirm that money was transferred.",
@@ -204,7 +214,8 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
                 value = amount,
                 onValueChange = { amount = it; onDetailsChanged() },
                 label = "Amount (INR)",
-                placeholder = "100.00"
+                placeholder = "100.00",
+                keyboardType = KeyboardType.Decimal
             )
             PaymentField(
                 value = note,
@@ -260,7 +271,8 @@ private fun PaymentField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
-    placeholder: String
+    placeholder: String,
+    keyboardType: KeyboardType = KeyboardType.Text
 ) {
     OutlinedTextField(
         value = value,
@@ -269,6 +281,7 @@ private fun PaymentField(
         label = { Text(label) },
         placeholder = { Text(placeholder, color = MutedSlate.copy(alpha = 0.75f)) },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = WarmIvory,
