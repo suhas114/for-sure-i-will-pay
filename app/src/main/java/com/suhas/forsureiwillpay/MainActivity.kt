@@ -236,11 +236,11 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
                 if (validation != null) {
                     error = validation
                 } else if (onPay(request)) {
-                    status = "UPI app opened. Payment is unverified / pending."
+                    status = "UPI app chooser opened. Payment is unverified / pending."
                     error = null
                 } else {
-                    status = "No UPI app could handle this request."
-                    error = "Install or enable a trusted UPI app and try again."
+                    status = "Could not open the UPI app chooser."
+                    error = "Check that a compatible UPI app is installed, then try again."
                 }
             },
             modifier = Modifier.fillMaxWidth().height(54.dp),
