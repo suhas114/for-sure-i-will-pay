@@ -8,10 +8,10 @@ The current milestone provides the Android app foundation, a payment dashboard, 
 
 ## Safety-first payment flow
 
-- The app prepares a UPI request and hands it to a UPI app using Android intents.
+- The app prepares a UPI request and opens Android's UPI app chooser using an intent; displaying the chooser does not mean a UPI app was selected or launched.
 - A pasted QR payment link is treated as untrusted input, validated, and copied into editable fields for user review.
 - The user reviews details and authorizes payment inside their chosen UPI app.
-- Launching an intent or receiving a client-side response does **not** prove that money was transferred.
+- Opening the chooser, selecting a UPI app, returning from that app, or receiving a client-side response does **not** prove that money was transferred.
 - Early versions show an unverified/pending state only. Confirmation requires an authorized provider and server-side verification.
 - Never request, collect, log, or store a UPI PIN, OTP, or banking password.
 
