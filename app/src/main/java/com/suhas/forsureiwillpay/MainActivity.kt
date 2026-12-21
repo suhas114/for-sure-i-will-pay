@@ -78,7 +78,9 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
     var note by rememberSaveable { mutableStateOf("") }
     var qrPayload by rememberSaveable { mutableStateOf("") }
     var qrError by remember { mutableStateOf<String?>(null) }
-    var status by rememberSaveable { mutableStateOf("No payment request started") }
+    // Handoff status is deliberately transient: restoring "chooser opened" after process death
+    // would incorrectly imply that an external UPI app is still active.
+    var status by remember { mutableStateOf("No payment request started") }
     var error by remember { mutableStateOf<String?>(null) }
     val onDetailsChanged = {
         status = "Payment details changed. No payment handoff is active."
