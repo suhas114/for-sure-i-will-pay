@@ -129,4 +129,22 @@ class UpiQrPayloadParserTest {
         assertEquals("UPI QR code contains an invalid parameter", result.error)
         assertNull(result.request)
     }
+    @Test fun rejectsDuplicateParameterWhenOneNameIsPercentEncoded() {
+        val result = UpiQrPayloadParser.parse(
+            "upi://pay?pa=first%40bank&%70a=second%40bank&pn=Store&am=10&cu=INR"
+        )
+
+        assertEquals("UPI QR code contains duplicate parameters", result.error)
+        assertNull(result.request)
+    }
+
+    @Test fun rejectsDuplicateCurrencyParameterWhenOneNameIsPercentEncoded() {
+        val result = UpiQrPayloadParser.parse(
+            "upi://pay?pa=merchant%40bank&pn=Store&am=10&cu=INR&%63u=USD"
+        )
+
+        assertEquals("UPI QR code contains duplicate parameters", result.error)
+        assertNull(result.request)
+    }
+
 }
