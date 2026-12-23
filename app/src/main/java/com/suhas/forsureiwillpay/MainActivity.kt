@@ -72,6 +72,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
+    val context = LocalContext.current
+    val barcodeScanner = remember(context) { GmsBarcodeScanning.getClient(context) }
+    var scanInProgress by remember { mutableStateOf(false) }
     var vpa by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var amount by rememberSaveable { mutableStateOf("") }
@@ -142,10 +145,51 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Import from UPI QR", style = MaterialTheme.typography.titleLarge, color = WarmIvory)
             Text(
-                "Paste the payment link copied from a UPI QR scanner. Check every detail before continuing.",
+                "Scan a QR code or paste its UPI payment link. Always verify the payee and amount.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MutedSlate
             )
+            OutlinedButton(
+                onClick = {
+                    scanInProgress = true
+                    qrError = null
+                    barcodeScanner.startScan()
+                        .addOnSuccessListener { barcode ->
+                            scanInProgress = false
+                            val scannedPayload = barcode.rawValue
+                            if (scannedPayload.isNullOrBlank()) {
+                                qrError = "The QR code did not contain readable text"
+                            } else {
+                                qrPayload = scannedPayload
+                                val result = UpiQrPayloadParser.parse(scannedPayload)
+                                val request = result.request
+                                if (request == null) {
+                                    qrError = result.error ?: "This QR code is not a supported UPI payment link"
+                                } else {
+                                    vpa = request.payeeVpa
+                                    name = request.payeeName
+                                    amount = request.amount
+                                    note = request.note
+                                    status = "QR details loaded. Review the payee and amount before continuing."
+                                }
+                            }
+                        }
+                        .addOnCanceledListener {
+                            scanInProgress = false
+                            status = "QR scan cancelled. No payment was started."
+                        }
+                        .addOnFailureListener {
+                            scanInProgress = false
+                            qrError = "QR scanner is unavailable. You can paste the UPI link instead."
+                        }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !scanInProgress,
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Champagne)
+            ) {
+                Text(if (scanInProgress) "Opening QR scanner..." else "Scan QR code")
+            }
             OutlinedTextField(
                 value = qrPayload,
                 onValueChange = {
