@@ -64,6 +64,15 @@ class UpiQrPayloadParserTest {
         assertTrue(result.error!!.contains("INR"))
     }
 
+    @Test fun rejectsEmptyParameterName() {
+        val result = UpiQrPayloadParser.parse(
+            "upi://pay?=unexpected&pa=merchant%40bank&pn=Store&am=10&cu=INR"
+        )
+
+        assertEquals("UPI QR code contains an invalid parameter", result.error)
+        assertNull(result.request)
+    }
+
     @Test fun rejectsDuplicatePayeeParameter() {
         val result = UpiQrPayloadParser.parse(
             "upi://pay?pa=first%40bank&pa=second%40bank&pn=Store&am=10&cu=INR"

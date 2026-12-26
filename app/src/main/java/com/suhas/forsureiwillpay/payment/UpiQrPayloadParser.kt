@@ -44,6 +44,7 @@ object UpiQrPayloadParser {
             if (separator <= 0) return Result(error = "UPI QR code contains an invalid parameter")
             val key = decode(part.substring(0, separator)) ?: return Result(error = "UPI QR code contains invalid encoding")
             val value = decode(part.substring(separator + 1)) ?: return Result(error = "UPI QR code contains invalid encoding")
+            if (key.isBlank()) return Result(error = "UPI QR code contains an invalid parameter")
             if (parameters.putIfAbsent(key, value) != null) {
                 return Result(error = "UPI QR code contains duplicate parameters")
             }
