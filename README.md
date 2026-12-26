@@ -4,7 +4,7 @@ A native Android UPI companion app built with Kotlin and Jetpack Compose.
 
 ## Project status
 
-The current milestone provides the Android app foundation, a payment dashboard, safe handoff to an installed UPI app, paste-based UPI QR payload import, and Google Play services Code Scanner integration. Local transaction history is still planned. Camera scanning has been implemented but its first CI build exposed missing Kotlin imports; the compile fix is now committed and awaits CI verification.
+The current milestone provides the Android app foundation, a payment dashboard, safe handoff to an installed UPI app, paste-based UPI QR payload import, and Google Play services Code Scanner integration. The scanner compile issue has been fixed, and the QR parameter hardening change passed GitHub Actions run #36 on 25 December 2026. Local transaction history is still planned. The current scanner uses Google's managed scanner UI; a custom CameraX preview is not implemented.
 
 ## Safety-first payment flow
 
@@ -48,7 +48,7 @@ Official references: [Razorpay Android Standard integration](https://d6xcmfyh68w
 ## Planned milestones
 
 1. Android/Kotlin/Compose foundation, dashboard, safe UPI handoff, and tests.
-2. QR scanning with validation. Paste-based import and Google Play services Code Scanner integration are implemented; scanner build verification is pending. QR generation remains planned.
+2. QR scanning with validation. Paste-based import and Google Play services Code Scanner integration are implemented and compile/test successfully in CI run #36. QR generation and a custom CameraX preview remain planned.
 3. Local transaction activity and clear pending/unknown states.
 4. Security review, accessibility, automated tests, and UI polish.
 5. Release preparation and documentation.
