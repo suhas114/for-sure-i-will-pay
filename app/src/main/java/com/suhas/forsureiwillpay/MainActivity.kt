@@ -172,6 +172,7 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
                                     name = request.payeeName
                                     amount = request.amount
                                     note = request.note
+                                    error = null
                                     status = "QR details loaded. Review the payee and amount before continuing."
                                 }
                             }
