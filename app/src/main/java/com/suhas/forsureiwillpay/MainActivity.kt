@@ -218,7 +218,12 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
                 )
             )
             qrError?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    it,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
             OutlinedButton(
                 onClick = {
@@ -275,7 +280,12 @@ private fun PaymentDashboard(onPay: (UpiPaymentRequest) -> Boolean) {
         }
 
         error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                it,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
 
         Button(
