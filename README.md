@@ -4,7 +4,7 @@ A native Android UPI companion app built with Kotlin and Jetpack Compose.
 
 ## Project status
 
-The current milestone provides the Android app foundation, a payment dashboard, safe handoff to an installed UPI app, paste-based UPI QR payload import, and Google Play services Code Scanner integration. The scanner compile issue has been fixed, and the QR parameter hardening change passed GitHub Actions run #36 on 25 December 2026. Local transaction history is still planned. The current scanner uses Google's managed scanner UI; a custom CameraX preview is not implemented.
+The current milestone provides the Android app foundation, a payment dashboard, safe handoff to an installed UPI app, paste-based UPI QR payload import, and Google Play services Code Scanner integration. The scanner compile issue has been fixed, and the QR parameter hardening change passed GitHub Actions run #36 on 25 December 2026. A validated transaction-attempt domain model now distinguishes pending, unknown, cancelled, failed, and verified states; Room persistence and the transaction history UI are still planned. A UPI handoff creates only an unverified pending attempt, and `VERIFIED` is reserved for trusted server-side provider confirmation. The current scanner uses Google's managed scanner UI; a custom CameraX preview is not implemented.
 
 ## Safety-first payment flow
 
